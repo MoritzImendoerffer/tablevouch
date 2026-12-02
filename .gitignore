@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Results, model weights and data never belong in the repository
+results/
+models/
+*.gz
+*.onnx
+*.safetensors
+
+# The owner's local notes: private repository names and paths
+docs/internal/
+
+# Credentials
+.env
+*.env
+
+# Editors and the operating system
+.idea/
+.vscode/
+.DS_Store
