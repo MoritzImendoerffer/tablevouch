@@ -216,7 +216,7 @@ M3 and M5 do not depend on each other and may change places. M1 needs no GPU at 
 | # | Question | Needed by | The note's suggestion |
 |---|---|---|---|
 | 1 | The name. `tablevouch` is a working name; no package index was checked. | M0 | keep it until a release is planned |
-| 2 | The licence of the library. | M0 | Apache-2.0: permissive, with a patent clause, and the licence of several dependencies |
+| 2 | The licence of the library. | M0 | **Decided on 2026-12-02 by the owner: MIT** ([`LICENSE`](../LICENSE)). The note had suggested Apache-2.0 for its patent clause |
 | 3 | The pass marks of Gate 3. | before Gate 3 runs | set them on the flag's catch rate and on the score of tables without a flag, not on one total score |
 | 4 | Which combination is the default after Gate 4. | after Gate 4 | the reference combination, unless another one is better on the outside test and on a judged sample |
 | 5 | Which of E1, E2, E3, E7 become part of the default policy. | after their judged samples | E3 at once (it only adds flags); the others by their samples |

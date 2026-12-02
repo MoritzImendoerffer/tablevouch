@@ -90,4 +90,4 @@ python docs/patterns/examples/03_chain_of_rules.py
 
 ## Licence
 
-Not chosen yet ([`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), section 7).
+[MIT](LICENSE).
