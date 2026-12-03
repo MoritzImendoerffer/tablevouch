@@ -30,6 +30,15 @@ measured yet. Gate 5 measures one.
 | **B. A managed container that scales to zero** | one `gpu` container with the models in process; the platform starts it on a request and stops it when idle | Cloud Run on Google Cloud; on AWS, SageMaker asynchronous inference or Lambda Managed Instances |
 | **C. Batch on virtual machines** | the `parse` command over a list in object storage; the platform creates and deletes the machines | Batch on Google Cloud, AWS Batch, spot machines |
 
+**Since 2026-12-03 the service parses nothing itself** ([`REQUIREMENTS.md`](REQUIREMENTS.md),
+section 3.12): it runs on a CPU, and workers on GPU machines take documents from it. The
+layouts therefore apply to the workers. In layout A the service and a worker share one machine.
+In layout B a worker runs as a Cloud Run job (a task may run 12 hours with a GPU). SageMaker
+asynchronous inference and Lambda answer requests and cannot pull work, so they do not fit a
+worker. In layout C the provider's batch service starts and deletes the worker machines
+([`COSTS.md`](COSTS.md)). The rest of this section describes the earlier picture, in which the
+service held the models.
+
 Layout B allows only one container to hold the GPU: Cloud Run attaches the GPU to one
 container of an instance, so a model server cannot sit beside the service there [1]. The
 models then run in process, or the model server runs elsewhere and is reached by its address.
@@ -119,6 +128,20 @@ One S3 client reaches all three providers. Google documents this with `boto3`, t
 endpoint and keys [39]. The store adapter therefore uses only: put an object, get an object,
 check that an object exists, list a prefix, delete an object. It writes each object in one
 request (objects are a few megabytes at most), so it needs no multipart upload.
+
+## 5a. Saving money, and the service's cap
+
+How to pay for GPU time only while documents are parsed, per provider, is in
+[`COSTS.md`](COSTS.md) (added 2026-12-03). Three facts read that day change the picture of
+section 3:
+
+- A Hetzner server is billed until it is cancelled, also when it is powered off. The GEX45 is
+  also offered by the hour (€0.3429), but each order pays the setup fee of €209.
+- On Google Cloud, a VM that shuts down from inside stops billing for CPU and GPU, but not for
+  its disks. Google Batch deletes its VMs when a job ends.
+- No provider's budget stops a spot worker automatically: Google's budgets only alert, its
+  spend caps do not cover Compute Engine, and AWS budget actions stop only instances named in
+  advance.
 
 ## 6. Before the service is built: look at docling-serve
 

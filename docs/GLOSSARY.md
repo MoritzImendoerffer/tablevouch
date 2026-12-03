@@ -25,5 +25,11 @@ The words this project uses, in the order a new reader needs them.
 | **Judged sample** | Tables drawn with a recorded random seed and compared with their page pictures by a person or a model, under a written rubric: right, minor, wrong. |
 | **Error rate of a route** | The share of judged tables on that route that are wrong, with its sample size and an upper confidence bound. |
 | **Catch rate of the flag** | Of all wrong tables, the share that carry a flag. Its counterpart is the share of flagged tables that are in fact right, which is the cost of the later check. |
+| **Batch** | One or more PDFs submitted together to the service. It is quoted before it starts, and it has its own progress, cost and optional cap. A single PDF is a batch of one. |
+| **Worker** | A container on a machine with a GPU that takes documents from the service, parses them, returns the files, and exits when there is no work. Not to be confused with a parse process: one worker runs one or more. |
+| **Quote** | The estimate shown before a batch starts: the pages to parse, the GPU hours, and the money, with the rate and price it used. |
+| **Spend estimate** | The money spent as the service computes it: each worker's machine time times the price per hour it reports. The provider's bill is the real number and arrives hours later. |
+| **Cap** | A limit on the spend estimate, per month or per batch. At a cap no new document starts; running ones finish. |
+| **Spot machine** | A cloud machine sold at a discount that the provider can take back at short notice (30 seconds to 2 minutes). |
 | **TEDS** | Tree-edit-distance-based similarity: a standard score between 0 and 1 that compares a table with a reference table as HTML trees. |
 | **OTSL** | A compact markup for table structure that Docling and several models use. |

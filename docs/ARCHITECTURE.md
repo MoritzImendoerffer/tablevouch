@@ -52,7 +52,8 @@ flowchart LR
 | Docling integration | `tablevouch.docling` | Docling | a table stage for Docling's pipeline, and the watermark filter |
 | Store | `tablevouch.store` | the core; `boto3` for object storage | a folder, S3-compatible object storage, memory for tests |
 | Pipeline | `tablevouch.pipeline`, `tablevouch.cli` | all of the above | convert a PDF, run a batch, replay |
-| Service | `tablevouch.service` | the pipeline; FastAPI | the HTTP interface and the job runner |
+| Service | `tablevouch.service` | the pipeline; FastAPI | the HTTP interface, the web page, the queue of batches, the spend estimate and the caps |
+| Worker | `tablevouch.worker` | the pipeline | takes documents from the service, parses them, returns the files, and exits when idle |
 | Evaluation kit | `tablevouch.eval` | the pipeline; scoring libraries | scores per route, the flag's catch rate, judged samples, benchmark loaders |
 
 Installing `tablevouch` alone gives the core. Each other part is an optional extra
@@ -122,6 +123,32 @@ A reader adapter may run its model in two ways:
 The second way matters for hosting and for speed: in the reference run of 124,052 pages, the
 pixel reader took 112 of 132 worker-hours (7.4 seconds per region, 54,326 regions). The two
 ways can give slightly different text for the same picture, so each has its own fingerprint.
+
+## How the service runs
+
+*Added 2026-12-03 ([`REQUIREMENTS.md`](REQUIREMENTS.md), sections 3.12 to 3.15 and 4.3).*
+
+```mermaid
+flowchart LR
+    OWNER[Owner: browser or script] -- SSH tunnel or VPN --> SVC
+    SVC[Service, cpu image<br/>web page, API, queue, budget] <--> STORE[(Store)]
+    W1[Worker, gpu image] -- claim, heartbeat, results --> SVC
+    W2[Worker, gpu image] -- claim, heartbeat, results --> SVC
+```
+
+- **One owner, one service.** The service holds the queue, the web page and the budget. It runs
+  without a GPU and keeps its state in the store, so a restart loses nothing. One instance runs
+  at a time, because only it hands out documents.
+- **Workers pull.** A worker asks the service for a document, parses it, and returns the files.
+  It holds no store credential, so a worker taken over by a malicious PDF reaches nothing but
+  its current document.
+- **The service never starts a machine.** The owner starts workers, by hand or through a
+  provider's batch service ([`COSTS.md`](COSTS.md)). A worker exits after an idle time, and its
+  machine's start-up script powers the machine off or deletes it.
+- **Money is estimated, not read.** Workers report their machine time and their price per
+  hour. The service quotes a batch before it starts and hands out no document beyond a cap.
+- **The output is a Docling document.** Each table carries its route and flag in its metadata,
+  under the namespace `tablevouch`.
 
 ## What version 1 leaves out
 

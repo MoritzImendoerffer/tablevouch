@@ -60,24 +60,27 @@ elsewhere is not known. Version 1 exists to find out and to make the answer chec
 | [`docs/READERS.md`](docs/READERS.md) | Which models can be readers, and which combinations are tested first? |
 | [`docs/EVALUATION.md`](docs/EVALUATION.md) | How is a claim measured, and how are combinations compared? |
 | [`docs/HOSTING.md`](docs/HOSTING.md) | What does it take to run on Google Cloud, AWS or Hetzner? |
+| [`docs/COSTS.md`](docs/COSTS.md) | How do I pay for GPU time only while documents are parsed, and what does the service's cap not see? |
 | [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | What must version 1 do, and how is each point checked? |
 | [`docs/patterns/`](docs/patterns/README.md) | Which design patterns are used, each with a short tutorial and a runnable example |
 
 ## The plan
 
 Seven milestones, each closed by a gate with a recorded result
-([`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), sections 5 and 6):
+([`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), sections 5 and 6). Since 2026-12-03 the
+service comes right after the pipeline:
 
 1. **M0** the scaffold.
 2. **M1** the core without any model. *Gate 1: the ported rules give the stored route for
    every one of 90,538 stored regions.*
 3. **M2** the readers and the Docling integration. *Gate 2: the pipeline stores the same
    tables as the origin.*
-4. **M3** the evaluation kit. *Gate 3: an outside benchmark, with the rules frozen.*
-5. **M4** other readers and candidate rules. *Gate 4: three combinations compared in one
+4. **M5** the service: a web page for uploading many PDFs, their progress, the money spent and
+   a cap; workers on spot machines that stop by themselves; Docling documents as output.
+   *Gate 5: it serves a batch on one machine, and a worker runs on a cloud spot machine.*
+5. **M3** the evaluation kit. *Gate 3: an outside benchmark, with the rules frozen.*
+6. **M4** other readers and candidate rules. *Gate 4: three combinations compared in one
    table.*
-6. **M5** the service and hosting. *Gate 5: the same image runs on a workstation and in a
-   cloud.*
 7. **M6** documentation and release checks.
 
 ## Try the examples

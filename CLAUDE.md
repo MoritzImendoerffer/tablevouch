@@ -19,6 +19,7 @@ it, start with `README.md` and `docs/REQUIREMENTS.md`.
 | `docs/REQUIREMENTS.md` | what version 1 must do, a check for every point, the gates, the milestones, the owner's open decisions |
 | `docs/ARCHITECTURE.md`, `docs/RULES.md`, `docs/GLOSSARY.md` | the design, the rules to implement, the words |
 | `docs/RULES_EVALUATION.md`, `docs/READERS.md`, `docs/EVALUATION.md`, `docs/HOSTING.md` | the evidence and the background of the requirements |
+| `docs/COSTS.md` | the cost guide: workers on spot machines, the start-up script, what the service's cap cannot see |
 | `docs/patterns/` | one tutorial and one runnable example per design pattern |
 | `docs/internal/` | local notes that name private repositories and paths; git ignores the folder, and nothing in it is ever committed |
 | `docs/eval/` | one dated page per measurement or gate result (create it with the first one) |
