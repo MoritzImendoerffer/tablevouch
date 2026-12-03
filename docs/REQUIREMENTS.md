@@ -8,8 +8,8 @@ written for the session that implements it. Read [`GLOSSARY.md`](GLOSSARY.md) an
 
 **Extended on 2026-12-03** with a web page, batches of many PDFs, workers that stop themselves,
 an estimate of the money spent with a cap, the output as Docling documents, and the security of
-the service: sections 3.12 to 3.15 and 4.3, with changes to 3.9, 4.1, 5 and 6. The owner's eight
-answers of that day are in section 7.
+the service: sections 3.12 to 3.15 and 4.3, with changes to 3.9, 4.1, 5 and 6. The owner's
+answers of that day are decisions 9 to 20 in section 7.
 
 ## 1. Purpose
 
@@ -142,7 +142,7 @@ with a written reason; allowed.
 | ID | Requirement | Check |
 |---|---|---|
 | REQ-API-01 | Work is submitted as a **batch** of one or more PDFs. `POST /v1/batches` creates a batch; `POST /v1/batches/{id}/documents` adds one PDF per request, as an upload or as a key in the store; `GET /v1/batches/{id}` gives the progress; `GET /v1/batches/{id}/documents/{document_id}` gives one Docling document (REQ-OUT-01). A single PDF is a batch of one, created and started in one call. *(Changed 2026-12-03: the earlier `/v1/jobs` is merged into batches, so the service has one unit of work.)* | API tests with a fake reader. |
-| REQ-API-02 | `POST /v1/parse` parses a small PDF in one request. Its page limit and its time limit are settings; beyond them the answer is an error that names `/v1/batches`. *Since 2026-12-03 the service parses nothing itself (REQ-SEC-04): the call creates a batch of one and waits for a worker, up to the time limit, then answers with the Docling document or with the batch's id. Whether to keep the call is open (section 7, question 20).* | API tests. |
+| REQ-API-02 | `POST /v1/parse` parses a small PDF in one request. Its page limit and its time limit are settings; beyond them the answer is an error that names `/v1/batches`. *Since 2026-12-03 the service parses nothing itself (REQ-SEC-04): the call creates a batch of one and waits for a worker, up to the time limit, then answers with the Docling document or with the batch's id. Kept in this form (the owner, 2026-12-03; section 7, decision 20).* | API tests. |
 | REQ-API-03 | `GET /healthz` says the process runs; `GET /readyz` says the service can take work (the store is reachable); `GET /v1/info` gives the fingerprint, the readers and the versions. A worker reports its readers as loaded in its first heartbeat. *(Changed 2026-12-03: the readers run in workers, not in the service.)* | API tests. |
 | REQ-API-04 | The service keeps no state outside the store, so a restarted service continues every batch where it stopped. It may hold counts in memory and rebuilds them from the store at start. One instance runs at a time: it alone hands documents to workers. The store offers no atomic operation (REQ-STO-01), so two instances could give one document to two workers. *(Changed 2026-12-03: two instances behind one address are no longer required, because the service has one user.)* | A test restarts the service during a batch: no document is lost, none is parsed twice. |
 | REQ-API-05 | Limits on file size and pages are settings. A request beyond them is refused before any parsing. | API tests. |
@@ -227,13 +227,13 @@ download; the user documentation mentions the effect.
 | ID | Requirement | Check |
 |---|---|---|
 | REQ-UI-01 | The service serves one web page for the owner, with five views: sign in, upload, batches, one batch, and settings. Each view links to the API documentation (REQ-API-08). | A test loads each view. |
-| REQ-UI-02 | The page is static HTML, CSS and plain JavaScript, served by the service. It needs no build step, no framework and no CDN, and adds no dependency to the project. Every request it makes goes to the service's own address. | The page works with the network cut; a test lists the requests of each view. |
-| REQ-UI-03 | Upload: the owner drops files or a folder, or chooses files. Each file goes in its own request, at most 4 at a time, with progress per file. A file above the size limit (REQ-API-05) is refused before it is sent, with its name and size. A proxy in front of the service can set a lower limit; Cloud Run's is 32 MiB ([`HOSTING.md`](HOSTING.md)). | A browser test with 20 files. |
-| REQ-UI-04 | After the upload each file shows the result of its check. The result is one of: ready, with its pages; already parsed; refused, with the reason (not a PDF, encrypted, unreadable, too large, too many pages). The view then shows the quote (REQ-COST-03) and how it was computed. The start button is disabled when REQ-COST-05 would refuse, and the view says why. | A browser test. |
-| REQ-UI-05 | Batches: for each batch, its status with the reason of a pause, documents and pages done, flagged tables of all tables, cost so far against the quote, and time left. Beside the batches: the workers (price, state, current document and page, last heartbeat, time up) and the month's spend against the cap. The view asks for news every 5 seconds and holds no open connection. | A browser test with a fake reader. |
-| REQ-UI-06 | One batch: the count per route, with a one-line meaning of each route. A table of the batch's documents gives pages, status, tables, flagged tables, cost and a download link. The status names the cause of a failure, and says "parsed again" after a lost worker. The table sorts by most flagged and filters failed and waiting documents. Buttons: download all (REQ-OUT-02), cancel, and delete, which asks for a confirmation that names what is deleted. | A browser test. |
-| REQ-UI-07 | Settings: the two caps can be changed. Everything else is shown, not edited, as the deployment set it: prices, rate, fixed costs, idle stop, longest life, address, limits, the rule for model endpoints, version and fingerprint. The key and the token are never shown. | A browser test. |
-| REQ-UI-08 | The page works with a keyboard alone, labels every field, keeps text at a contrast of at least 4.5:1, and never shows a status by colour alone. | A check by hand before each release, with its result recorded. |
+| REQ-UI-02 | The page is static HTML, CSS and plain JavaScript, served by the service. It needs no build step, no framework and no CDN, and adds no dependency to the project. Every request it makes goes to the service's own address. | The page works with the network cut; a test reads the files of each view and finds no address outside the service. |
+| REQ-UI-03 | Upload: the owner drops files or a folder, or chooses files. Each file goes in its own request, at most 4 at a time, with progress per file. A file above the size limit (REQ-API-05) is refused before it is sent, with its name and size. A proxy in front of the service can set a lower limit; Cloud Run's is 32 MiB ([`HOSTING.md`](HOSTING.md)). | API tests of 20 uploads; the check by hand (REQ-UI-08). |
+| REQ-UI-04 | After the upload each file shows the result of its check. The result is one of: ready, with its pages; already parsed; refused, with the reason (not a PDF, encrypted, unreadable, too large, too many pages). The view then shows the quote (REQ-COST-03) and how it was computed. The start button is disabled when REQ-COST-05 would refuse, and the view says why. | API tests; the check by hand (REQ-UI-08). |
+| REQ-UI-05 | Batches: for each batch, its status with the reason of a pause, documents and pages done, flagged tables of all tables, cost so far against the quote, and time left. Beside the batches: the workers (price, state, current document and page, last heartbeat, time up) and the month's spend against the cap. The view asks for news every 5 seconds and holds no open connection. | API tests with a fake reader; the check by hand (REQ-UI-08). |
+| REQ-UI-06 | One batch: the count per route, with a one-line meaning of each route. A table of the batch's documents gives pages, status, tables, flagged tables, cost and a download link. The status names the cause of a failure, and says "parsed again" after a lost worker. The table sorts by most flagged and filters failed and waiting documents. Buttons: download all (REQ-OUT-02), cancel, and delete, which asks for a confirmation that names what is deleted. | API tests; the check by hand (REQ-UI-08). |
+| REQ-UI-07 | Settings: the two caps can be changed. Everything else is shown, not edited, as the deployment set it: prices, rate, fixed costs, idle stop, longest life, address, limits, the rule for model endpoints, version and fingerprint. The key and the token are never shown. | API tests; the check by hand (REQ-UI-08). |
+| REQ-UI-08 | The page works with a keyboard alone, labels every field, keeps text at a contrast of at least 4.5:1, and never shows a status by colour alone. | A check by hand before each release that covers every view and the flows of REQ-UI-03 to 07, with its result recorded. No browser tests (section 7, decision 18). |
 
 A mockup of these views, with example data, was made on 2026-12-03; the owner holds its link.
 
@@ -329,7 +329,7 @@ reader; only Gate 5 needs a GPU.
 | 7 | Whether and when the repository becomes public. | Gate 6 | after Gate 3, with its numbers |
 | 8 | Build the HTTP service, or run inside Docling's own service `docling-serve` ([`HOSTING.md`](HOSTING.md), section 6). | the start of M5 | check first whether docling-serve loads an outside table stage and can return the records; adopt it if both hold. *Since 2026-12-03 the service must also hold the web page, the batches, the budget and the worker queue (sections 3.12 to 3.15). As far as is known, docling-serve has none of these, so at most a worker could run inside it. Not verified.* |
 
-**Decided on 2026-12-03 by the owner**, in two rounds of questions. Each answer was the
+**Decided on 2026-12-03 by the owner**, in three rounds of questions. Each answer was the
 option the questions recommended.
 
 | # | Question | Decision |
@@ -342,12 +342,7 @@ option the questions recommended.
 | 14 | What does a batch's download hold? | One Docling JSON per PDF, zipped, with `batch.json`; the readings as a separate download (REQ-OUT-02). |
 | 15 | When is the service built? | Right after M2 (section 6). |
 | 16 | Where is the service reachable? | On a private network only: an SSH tunnel or a VPN for the owner, a private network for workers (REQ-HOST-10). |
-
-**Open since 2026-12-03:**
-
-| # | Question | Needed by | The suggestion |
-|---|---|---|---|
-| 17 | The default values: idle stop 15 minutes, longest life of a worker 12 hours, heartbeat 30 seconds, lease end after 90 seconds, the upload's check 10 seconds and 1 GB, a 1-second delay after a wrong key. | the start of M5 | keep them until Gate 5 measures otherwise |
-| 18 | Design choices made by the assistant on 2026-12-03, each for simplicity or safety, that the owner did not ask for by name: (a) `/v1/jobs` merged into batches (REQ-API-01); (b) one instance of the service instead of two (REQ-API-04); (c) the key required instead of optional (REQ-API-07); (d) the service parses nothing, and every PDF and result passes through it to and from the workers, which hold no store credential (REQ-WRK-03, REQ-SEC-04); (e) the monthly cap must be set (REQ-COST-04); (f) the API documentation is readable without the key (REQ-API-07); (g) the web page is tested in a browser, which adds a test-only dependency such as Playwright (Apache-2.0) (REQ-UI-03 to 07). | the start of M5 | keep them |
-| 20 | Keep `POST /v1/parse` (REQ-API-02)? With workers it no longer parses in the request; it waits for a worker. | the start of M5 | keep it as a waiting call on a batch of one; it costs little and serves scripts that want one answer |
-| 19 | Plain HTTP between workers and the service inside one provider's private network (REQ-SEC-07). | Gate 5 | accept it for version 1; use a WireGuard tunnel when workers and service are at different providers |
+| 17 | The default values? | Kept until Gate 5 measures otherwise: idle stop 15 minutes, longest life of a worker 12 hours, heartbeat 30 seconds, lease end after 90 seconds, the upload's check 10 seconds and 1 GB, a 1-second delay after a wrong key. |
+| 18 | Keep the assistant's seven design choices of 2026-12-03? | Keep six: (a) `/v1/jobs` merged into batches (REQ-API-01); (b) one instance of the service (REQ-API-04); (c) the key required (REQ-API-07); (d) the service parses nothing, and every PDF and result passes through it, so workers hold no store credential (REQ-WRK-03, REQ-SEC-04); (e) the monthly cap must be set (REQ-COST-04); (f) the API documentation is readable without the key (REQ-API-07). Drop (g), the browser tests: the service enforces the caps, so its API is tested in full, and the page gets a load test without a browser and the check by hand of REQ-UI-08. The owner accepted the assistant's recommendation. |
+| 19 | Plain HTTP between workers and the service? | Accepted for version 1 inside one provider's private network; a WireGuard tunnel when the service and the workers are at different providers (REQ-SEC-07). |
+| 20 | Keep `POST /v1/parse`? | Yes, as a waiting call on a batch of one (REQ-API-02). |
